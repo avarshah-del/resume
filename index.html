@@ -1,465 +1,504 @@
-HTML
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ava Shah | Interactive Resume</title>
-    
-    <!-- Google Fonts -->
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Poppins:wght@300;400;600&display=swap');
-        
-        :root {
-            --deep-plum: #4a044e;
-            --purple-main: #7e22ce;
-            --lavender: #f3e8ff;
-            --bg-color: #faf5ff;
-            --text-dark: #2e1065;
-            --spotlight-x: 50%;
-            --spotlight-y: 50%;
-        }
-
-        body, html {
-            font-family: 'Poppins', sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-dark);
-            margin: 0;
-            padding: 0;
-            line-height: 1.6;
-            overflow-x: hidden;
-        }
-
-        /* Subtle floral/dotted background */
-        .bg-pattern {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            background-image: radial-gradient(var(--lavender) 2px, transparent 2px);
-            background-size: 40px 40px;
-            z-index: -2;
-        }
-
-        /* 1. "Clarity" Spotlight Effect */
-        .spotlight-overlay {
-            position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: radial-gradient(circle 300px at var(--spotlight-x) var(--spotlight-y), transparent 0%, rgba(250, 245, 255, 0.85) 80%);
-            pointer-events: none;
-            z-index: 10;
-            transition: background 0.1s ease;
-        }
-
-        /* 2. EKG Scroll Progress Bar */
-        #ekg-container {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 40px;
-            z-index: 1000;
-            pointer-events: none;
-        }
-        #ekg-path {
-            fill: none;
-            stroke: var(--purple-main);
-            stroke-width: 3;
-            stroke-dasharray: 1000;
-            stroke-dashoffset: 1000;
-            transition: stroke-dashoffset 0.1s linear;
-        }
-
-        /* 3. Three.js Brain Container */
-        #brain-canvas-container {
-            position: absolute;
-            top: 2rem;
-            right: 2rem;
-            width: 150px;
-            height: 150px;
-            z-index: 20;
-            cursor: grab;
-        }
-        #brain-canvas-container:active { cursor: grabbing; }
-
-        h1, h2, h3 {
-            font-family: 'Playfair Display', serif;
-            color: var(--deep-plum);
-            position: relative;
-            z-index: 11;
-        }
-
-        header {
-            text-align: center;
-            padding: 6rem 2rem 4rem;
-            background: linear-gradient(135deg, var(--lavender) 0%, transparent 100%);
-            border-bottom: 2px solid var(--purple-main);
-            position: relative;
-            z-index: 11;
-        }
-        header h1 { font-size: 3.5rem; margin: 0; }
-
-        .container {
-            max-width: 1000px;
-            margin: 0 auto;
-            padding: 2rem;
-            position: relative;
-            z-index: 11;
-        }
-
-        /* 4. Magnetic Elements */
-        .magnetic {
-            display: inline-block;
-            transition: transform 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-        }
-
-        /* Blooming Cards */
-        .card-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 2rem;
-            margin-top: 2rem;
-        }
-        .card {
-            background: white;
-            padding: 2rem;
-            border-radius: 15px;
-            box-shadow: 0 4px 6px rgba(126, 34, 206, 0.1);
-            transition: all 0.4s ease;
-            border-top: 5px solid var(--lavender);
-            text-decoration: none;
-            color: inherit;
-            display: block;
-        }
-        .card:hover {
-            transform: translateY(-10px) scale(1.02);
-            border-top-color: var(--purple-main);
-            box-shadow: 0 10px 20px rgba(126, 34, 206, 0.2);
-            background-color: #fffafb;
-        }
-
-        /* 5. Draggable Research Garden */
-        .draggable {
-            cursor: grab;
-            user-select: none;
-            position: relative;
-        }
-        .draggable:active { cursor: grabbing; }
-
-        /* 6. Video Hover Preview (Simulated via CSS overlay) */
-        .video-container {
-            position: relative;
-            padding-bottom: 56.25%;
-            height: 0;
-            overflow: hidden;
-            border-radius: 15px;
-            box-shadow: 0 4px 15px rgba(126, 34, 206, 0.2);
-            margin: 2rem 0;
-            border: 4px solid var(--lavender);
-            transition: border-color 0.3s ease;
-        }
-        .video-container:hover { border-color: var(--purple-main); }
-        .video-container iframe {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1;
-        }
-        /* Simulated preview scanline effect on hover */
-        .video-container::after {
-            content: '';
-            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
-            background: linear-gradient(rgba(255,255,255,0) 50%, rgba(255,255,255,0.1) 50%);
-            background-size: 100% 4px;
-            z-index: 2;
-            pointer-events: none;
-            opacity: 0;
-            transition: opacity 0.3s;
-        }
-        .video-container:hover::after { opacity: 1; animation: scanlines 1s linear infinite; }
-        @keyframes scanlines { 0% { background-position: 0 0; } 100% { background-position: 0 4px; } }
-
-        /* Timeline */
-        .timeline { border-left: 3px solid var(--lavender); margin-left: 1rem; padding-left: 2rem; }
-        .timeline-item { margin-bottom: 2rem; position: relative; }
-        .timeline-item::before {
-            content: '✿';
-            color: var(--purple-main);
-            position: absolute; left: -2.85rem; top: 0;
-            font-size: 1.5rem; background: var(--bg-color);
-        }
-
-        /* 7. Python Easter Egg Terminal */
-        #easter-egg-trigger { cursor: pointer; color: var(--purple-main); text-decoration: underline; font-weight: bold; }
-        #terminal-overlay {
-            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(10, 10, 10, 0.95); z-index: 9999;
-            color: #0f0; font-family: 'Courier New', Courier, monospace;
-            padding: 2rem; box-sizing: border-box; flex-direction: column;
-        }
-        .terminal-header { display: flex; justify-content: space-between; border-bottom: 1px solid #333; padding-bottom: 10px; margin-bottom: 20px;}
-        .close-term { cursor: pointer; color: #f00; font-weight: bold; }
-        #term-input-line { display: flex; align-items: center; }
-        #term-input { 
-            background: transparent; border: none; color: #0f0; font-family: inherit; 
-            font-size: 1rem; outline: none; width: 100%; margin-left: 10px;
-        }
-        #term-output { white-space: pre-wrap; margin-bottom: 20px; line-height: 1.5; }
-
-    </style>
-    <!-- Three.js for 3D Brain Model -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ava Shah | Resume</title>
+  <meta name="description" content="Ava Shah is a senior at Livingston High School in New Jersey, class of 2027, headed for medicine and neuroscience.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,640&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='14' r='3' fill='none' stroke='%235a2878' stroke-width='1.4'/%3E%3Cellipse cx='16' cy='7' rx='2.2' ry='3.4' fill='none' stroke='%235a2878' stroke-width='1.3'/%3E%3Cellipse cx='16' cy='21' rx='2.2' ry='3.4' fill='none' stroke='%235a2878' stroke-width='1.3'/%3E%3Cellipse cx='9' cy='14' rx='3.4' ry='2.2' fill='none' stroke='%235a2878' stroke-width='1.3'/%3E%3Cellipse cx='23' cy='14' rx='3.4' ry='2.2' fill='none' stroke='%235a2878' stroke-width='1.3'/%3E%3C/svg%3E">
+  <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
+  <a class="skip" href="#content">Skip to content</a>
 
-    <div class="bg-pattern"></div>
-    <div class="spotlight-overlay" id="spotlight"></div>
+  <header class="site-nav">
+    <a class="nav-name" href="#top">Ava Shah</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu">Menu</button>
+    <nav aria-label="Sections">
+      <ul class="nav-links" id="nav-menu">
+        <li><a href="#about">About</a></li>
+        <li><a href="#story">Story</a></li>
+        <li><a href="#pillar">Pillar</a></li>
+        <li><a href="#book">Book</a></li>
+        <li><a href="#media">Media</a></li>
+        <li><a href="#medicine">Medicine</a></li>
+        <li><a href="#school">School</a></li>
+        <li><a href="#upcoming">Upcoming</a></li>
+        <li><a href="#beyond">Beyond</a></li>
+      </ul>
+    </nav>
+  </header>
 
-    <!-- EKG Scroll SVG -->
-    <svg id="ekg-container" viewBox="0 0 1000 40" preserveAspectRatio="none">
-        <path id="ekg-path" d="M0,20 L100,20 L120,0 L140,40 L160,10 L170,20 L1000,20" />
-    </svg>
+  <main id="content">
+    <div class="wrap">
+      <section class="hero" id="top" aria-labelledby="hero-name">
+        <figure class="portrait">
+          <img src="images/ava-headshot.jpg" width="400" height="400" alt="Portrait of Ava Shah" fetchpriority="high">
+          <svg class="flower-badge" viewBox="0 0 80 80" aria-hidden="true">
+            <g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+              <circle cx="40" cy="28" r="5"/>
+              <ellipse cx="40" cy="15" rx="4.5" ry="8"/>
+              <ellipse cx="40" cy="41" rx="4.5" ry="8"/>
+              <ellipse cx="27" cy="28" rx="8" ry="4.5"/>
+              <ellipse cx="53" cy="28" rx="8" ry="4.5"/>
+              <path d="M40 48v22"/>
+              <path d="M40 58c-10 2-14 8-16 13"/>
+              <path d="M40 66c9 1 13 6 16 11"/>
+            </g>
+          </svg>
+        </figure>
+        <div class="hero-copy">
+          <p class="eyebrow">Livingston, New Jersey</p>
+          <h1 id="hero-name">Ava Shah</h1>
+          <svg class="ekg" viewBox="0 0 280 48" aria-hidden="true">
+            <path pathLength="100" d="M0 30 H62 L78 30 L92 8 L108 44 L122 16 L136 30 H176 L190 30 L206 6 L224 46 L238 14 L252 30 H280"/>
+          </svg>
+          <p class="lede">Senior at Livingston High School, class of 2027, headed for medicine and neuroscience.</p>
+          <p class="reach">Email is how to reach me.</p>
+          <ul class="hero-links">
+            <li><a href="mailto:avarshah@gmail.com">avarshah@gmail.com</a></li>
+            <li><a href="https://www.linkedin.com/in/ava-shah-440a15384/" target="_blank" rel="noopener noreferrer">LinkedIn<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+            <li><a href="https://pillarproject.online/" target="_blank" rel="noopener noreferrer">pillarproject.online<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+          </ul>
+        </div>
+      </section>
 
-    <!-- 3D Brain Container -->
-    <div id="brain-canvas-container" title="Drag to rotate. Click to highlight skills."></div>
+      <section class="section reveal" id="about" aria-labelledby="about-heading">
+        <div class="section-head">
+          <svg class="motif" viewBox="0 0 64 64" aria-hidden="true">
+            <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+              <ellipse cx="32" cy="10" rx="4.2" ry="7"/>
+              <ellipse cx="32" cy="30" rx="4.2" ry="7"/>
+              <ellipse cx="20" cy="20" rx="7" ry="4.2"/>
+              <ellipse cx="44" cy="20" rx="7" ry="4.2"/>
+              <circle cx="32" cy="20" r="3" fill="currentColor" stroke="none"/>
+              <path d="M32 37v16"/>
+              <path d="M32 46c-7 2-11 7-13 11"/>
+              <path d="M32 50c7 1 10 5 13 9"/>
+            </g>
+          </svg>
+          <h2 id="about-heading">About</h2>
+        </div>
+        <div class="prose">
+          <p>I'm 17, and I'm a senior at Livingston High School in Livingston, New Jersey. I'll graduate in June 2027. I want to go into medicine, and I'm especially drawn to the brain.</p>
+          <p>I speak conversational Spanish and Hindi. My grandfather Jayant had Alzheimer's. That's where a lot of what I work on actually starts.</p>
+        </div>
+      </section>
 
-    <header id="header-section">
-        <h1 class="magnetic">Ava Shah</h1>
-        <p>Neuroscience | Caregiver Advocacy | EMT-B</p>
-    </header>
+      <section class="section reveal" id="story" aria-labelledby="story-heading">
+        <h2 id="story-heading">The story</h2>
+        <ol class="timeline">
+          <li>
+            <span class="dot" aria-hidden="true"></span>
+            <details class="fold">
+              <summary>
+                <span>
+                  <span class="when">India</span>
+                  <h3>Spy stories with my grandfather</h3>
+                  <span class="peek">I lived with Jayant for a few months, and we made up a new story every night.</span>
+                </span>
+                <svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5 L10 12.5 L15 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </summary>
+              <div class="panel">
+                <p>When I lived with him in India, we made up a new spy story or mystery every single night. Storytelling was kind of our thing.</p>
+              </div>
+            </details>
+          </li>
+          <li>
+            <span class="dot" aria-hidden="true"></span>
+            <details class="fold">
+              <summary>
+                <span>
+                  <span class="when">After he got sick</span>
+                  <h3>He had Alzheimer's</h3>
+                  <span class="peek">My grandmother did almost all of his care. My younger cousin was scared of him.</span>
+                </span>
+                <svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5 L10 12.5 L15 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </summary>
+              <div class="panel">
+                <p>It changed him, and it changed the rest of us. My grandmother wouldn't take a break. When she could have, she felt too guilty to leave him. My younger cousin had it hard in a different way. She was so scared of how he'd changed that she'd run out of any room he was in. Nobody had given her a real explanation. Kids can tell when something's wrong, even if the adults are quiet about it.</p>
+              </div>
+            </details>
+          </li>
+          <li>
+            <span class="dot" aria-hidden="true"></span>
+            <details class="fold">
+              <summary>
+                <span>
+                  <span class="when">October 2025</span>
+                  <h3>Saara and I started The Pillar Project</h3>
+                  <span class="peek">I'm co-founder and president. She's my younger sister.</span>
+                </span>
+                <svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5 L10 12.5 L15 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </summary>
+              <div class="panel">
+                <p>I didn't want other families to go through that alone. Pillar is what we built for families living with dementia. The next section has what we've actually done.</p>
+              </div>
+            </details>
+          </li>
+          <li>
+            <span class="dot" aria-hidden="true"></span>
+            <details class="fold">
+              <summary>
+                <span>
+                  <span class="when">November 14, 2026</span>
+                  <h3>Case Alzheimer's came out</h3>
+                  <span class="peek">A spy story for kids, illustrated by my friend Carlie Cohen.</span>
+                </span>
+                <svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5 L10 12.5 L15 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </summary>
+              <div class="panel">
+                <p>The first person it helped was my cousin. Once she understood the problem was in his brain, and that it wasn't his fault, she stopped running. She sat with him and looked through old photo albums. That's the whole point for me.</p>
+              </div>
+            </details>
+          </li>
+        </ol>
+      </section>
 
-    <div class="container">
-        
-        <section id="advocacy-section">
-            <h2>Advocacy in Action</h2>
-            <p>I am dedicated to protecting memory care households and shifting how we view medical recovery. Watch my TED-Ed talk, <strong>"The Missing Vital Sign,"</strong> below.</p>
-            <div class="video-container magnetic">
-                <!-- Using youtube-nocookie for better privacy/loading -->
-                <iframe src="https://www.youtube-nocookie.com/embed/rHwoYGU_3UA" title="TED-Ed Talk" frameborder="0" allowfullscreen></iframe>
+      <section class="section reveal" id="pillar" aria-labelledby="pillar-heading">
+        <div class="section-head">
+          <svg class="motif" viewBox="0 0 64 64" aria-hidden="true">
+            <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <circle cx="32" cy="26" r="4.2"/>
+              <ellipse cx="32" cy="14" rx="3.6" ry="6.2"/>
+              <ellipse cx="32" cy="38" rx="3.6" ry="6.2"/>
+              <ellipse cx="20" cy="26" rx="6.2" ry="3.6"/>
+              <ellipse cx="44" cy="26" rx="6.2" ry="3.6"/>
+              <path d="M32 44 v14 M26 54 h12"/>
+            </g>
+          </svg>
+          <h2 id="pillar-heading">The Pillar Project</h2>
+        </div>
+        <p class="credit">Co-founder and president, with my sister Saara · Since October 2025</p>
+        <div class="prose">
+          <p>Saara and I started Pillar for families living with dementia. A lot of it is for caregivers and patients, including families who are struggling with money. Our fiscal sponsor is HCB, The Hack Foundation.</p>
+          <p>We've reached 200+ people. There's a pool of 30+ volunteers, and we bring them in event by event. I've coordinated fundraisers and educational events, and I run care blocks at a local memory care facility about every other week.</p>
+          <p>We've done five spa days at a local memory care facility, about 10 people each. A person with dementia and their caregiver come together. Teen volunteers staff the day and lead calm, hands-on activities.</p>
+          <p>In November 2026 we piloted at Mount Pleasant Middle School in Livingston, with four 6th-grade classes.</p>
+          <p>For kids, <a href="https://pillarproject.online/" target="_blank" rel="noopener noreferrer">pillarproject.online<span class="visually-hidden"> (opens in a new tab)</span></a> has the Agent Training Zone, a free dementia-education game. My cousin and I made the brain-region zones. It's listed in free education directories.</p>
+        </div>
+      </section>
+
+      <section class="section reveal" id="book" aria-labelledby="book-heading">
+        <div class="section-head">
+          <svg class="motif" viewBox="0 0 64 64" aria-hidden="true">
+            <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="30" cy="32" r="6"/>
+              <circle cx="30" cy="32" r="1.7" fill="currentColor" stroke="none"/>
+              <path d="M30 26c0-8-6-12-12-14"/>
+              <path d="M25 29c-10-1-14-8-18-10"/>
+              <path d="M35 28c8-3 14-8 18-12"/>
+              <path d="M34 36c8 3 12 10 16 16"/>
+              <path d="M26 37c-6 6-8 12-10 18"/>
+              <path d="M30 38c2 8 8 12 14 18"/>
+            </g>
+          </svg>
+          <h2 id="book-heading">Case Alzheimer's</h2>
+        </div>
+        <div class="prose">
+          <p>Case Alzheimer's is a spy-themed children's book for ages 6 to 12. The story takes place inside the brain. The agent was inspired by Patient H.M. My grandfather and I used to make up spy stories, so a mystery was the shape that fit.</p>
+          <p class="credit">Written by Ava Shah. Illustrated by Carlie Cohen.</p>
+          <p class="credit">Published <time datetime="2026-11-14">November 14, 2026</time>. ISBN 979-8163044115.</p>
+          <p>Before we published, I asked dementia educators, authors, and child psychologists to pick the draft apart. I was nervous about that. I was a high schooler emailing people who'd spent their careers on this. Their notes made the book better. Teepa Snow and Illana Raia endorsed it.</p>
+          <p>I've read it to classrooms.</p>
+          <p><a class="btn" href="https://www.amazon.com/dp/B0HS4D51WL" target="_blank" rel="noopener noreferrer">Case Alzheimer's on Amazon<span class="visually-hidden"> (opens in a new tab)</span></a></p>
+        </div>
+      </section>
+
+      <section class="section reveal" id="media" aria-labelledby="media-heading">
+        <h2 id="media-heading">Media and talks</h2>
+        <p class="prose">A few conversations about the book, and about supporting family caregivers. The videos stay paused until you hit play.</p>
+        <div class="filters" role="group" aria-label="Filter media and talks" data-filters>
+          <button type="button" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-filter="video" aria-pressed="false">Videos</button>
+          <button type="button" data-filter="podcast" aria-pressed="false">Podcasts</button>
+          <button type="button" data-filter="feature" aria-pressed="false">Features</button>
+        </div>
+        <div class="video-grid">
+          <figure class="video-card" data-kind="video">
+            <button class="yt" type="button" data-yt-id="rHwoYGU_3UA" data-yt-title="TED-Ed talk by Ava Shah" aria-label="Play video: TED-Ed talk">
+              <img src="images/thumb-ted.jpg" width="1280" height="720" alt="" loading="lazy">
+              <span class="play-face" aria-hidden="true"><svg class="play-icon" viewBox="0 0 24 24"><path d="M9 7.2v9.6l8-4.8z" fill="currentColor"/></svg></span>
+            </button>
+            <figcaption>
+              <p class="kicker">TED-Ed</p>
+              <p>I gave a TED-Ed Être talk with the class of 2026, about supporting family caregivers. I worked on it with Lauren Miller Rogen from HFC, Teepa Snow from Positive Approach, and Anke Hoffman from the Golden Globe Foundation.</p>
+            </figcaption>
+            <noscript><p><a href="https://www.youtube.com/watch?v=rHwoYGU_3UA">Watch the TED-Ed talk on YouTube</a></p></noscript>
+          </figure>
+          <figure class="video-card" data-kind="video">
+            <button class="yt" type="button" data-yt-id="6qF3uu9Z4D0" data-yt-title="A 17 year old is changing how families talk about dementia" aria-label="Play video: A 17 year old is changing how families talk about dementia">
+              <img src="images/thumb-teepa.jpg" width="1280" height="720" alt="" loading="lazy">
+              <span class="play-face" aria-hidden="true"><svg class="play-icon" viewBox="0 0 24 24"><path d="M9 7.2v9.6l8-4.8z" fill="currentColor"/></svg></span>
+            </button>
+            <figcaption>
+              <p class="kicker">Time with Teepa</p>
+              <p>A 17 year old is changing how families talk about dementia</p>
+            </figcaption>
+            <noscript><p><a href="https://www.youtube.com/watch?v=6qF3uu9Z4D0">Watch Time with Teepa on YouTube</a></p></noscript>
+          </figure>
+        </div>
+        <div class="mention-list">
+          <article class="text-card" data-kind="podcast">
+            <h3>Reading With Your Kids</h3>
+            <p>I was on this podcast with Jed Doherty.</p>
+            <p><a href="https://readingwithyourkids.libsyn.com/helping-children-find-words-for-whats-happening" target="_blank" rel="noopener noreferrer">Listen to the episode<span class="visually-hidden"> (opens in a new tab)</span></a></p>
+          </article>
+          <article class="text-card" data-kind="podcast">
+            <h3>Alzheimer's Speaks</h3>
+            <p>A conversation with Lori La Bey.</p>
+          </article>
+          <article class="text-card" data-kind="feature">
+            <h3>The Epic Mentor Guide</h3>
+            <p>Featured in the newsletter by Illana Raia (Être).</p>
+          </article>
+          <article class="text-card" data-kind="feature">
+            <h3>yourNEWS</h3>
+            <p>An article about Ava Shah and Carlie Cohen.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section reveal" id="medicine" aria-labelledby="medicine-heading">
+        <div class="section-head">
+          <svg class="motif" viewBox="0 0 64 64" aria-hidden="true">
+            <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+              <circle cx="18" cy="12" r="3"/>
+              <circle cx="46" cy="12" r="3"/>
+              <path d="M18 15c0 8 6 10 6 16"/>
+              <path d="M46 15c0 8-6 10-6 16"/>
+              <path d="M24 31c0 6 3 8 8 8s8-2 8-8"/>
+              <path d="M32 39v5"/>
+              <circle cx="32" cy="50" r="6"/>
+            </g>
+          </svg>
+          <h2 id="medicine-heading">Medicine and science</h2>
+        </div>
+        <div class="stack">
+          <details class="fold">
+            <summary>
+              <span>
+                <h3>Nationally Registered EMT</h3>
+                <span class="peek">East Hanover EMS, 2026 to now. AHA BLS/CPR. 6 to 12 hours a week, and I've cared for 30+ patients.</span>
+              </span>
+              <svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5 L10 12.5 L15 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </summary>
+            <div class="panel">
+              <p>On a call I take vitals, chart, and provide BLS care. That includes airway and wound care, CPR and AED use, limited medication administration, and obstetrics. I talk with patients and families during a crisis. A lot of that is de-escalation, and trying to keep them comfortable.</p>
+              <p>I'm certified in AHA BLS/CPR, and I completed HIPAA training.</p>
             </div>
-        </section>
-
-        <section id="leadership-section">
-            <h2 class="magnetic">Initiatives & Leadership</h2>
-            <div class="card-grid">
-                <a href="https://pillarproject.online" target="_blank" class="card">
-                    <h3>The Pillar Project ✿</h3>
-                    <p><strong>Co-Founder & President.</strong> An upcoming 501c3 dedicated to uplifting caregivers and patients facing financial struggles, complete with memory care blocks and our upcoming children's book <em>"Case Alzheimers"</em>.</p>
-                </a>
-                <a href="https://shivsthirdeye.org/our-team/" target="_blank" class="card">
-                    <h3>Shiv's Third Eye ✿</h3>
-                    <p><strong>Youth Council.</strong> Co-organizing mental wellness fairs and serving as a liaison to local school organizations for a prominent 501c3 supporting youth mental health.</p>
-                </a>
+          </details>
+          <details class="fold">
+            <summary>
+              <span>
+                <h3>7 Cups Certified Listener</h3>
+                <span class="peek">Internship since March 2026. About 3 hours a week, 50 hours so far.</span>
+              </span>
+              <svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5 L10 12.5 L15 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </summary>
+            <div class="panel">
+              <p>I listen on the 7 Cups helpline. I earned the Certified Listener certification after the training and those support hours.</p>
             </div>
-        </section>
-
-        <section id="research-section">
-            <h2 class="magnetic">The Research Garden</h2>
-            <p><em>Grab and drag the card below to explore the garden physically.</em></p>
-            <!-- Draggable Card -->
-            <div class="card draggable magnetic" style="cursor: grab;" id="research-card">
-                <h3>📄 Literature Review: Childhood Malnutrition</h3>
-                <p>An investigation into how malnutrition impacts long-term neurodevelopment and behavior. <em>Click to read the abstract.</em></p>
+          </details>
+          <details class="fold">
+            <summary>
+              <span>
+                <h3>HOSA</h3>
+                <span class="peek">I'm a member at Livingston High School.</span>
+              </span>
+              <svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5 L10 12.5 L15 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </summary>
+            <div class="panel">
+              <p>I'm a member.</p>
             </div>
-        </section>
+          </details>
+          <details class="fold">
+            <summary>
+              <span>
+                <h3>Morristown Medical Center</h3>
+                <span class="peek">Atlantic Health volunteer, November 2025 to now. I work the front desk.</span>
+              </span>
+              <svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5 L10 12.5 L15 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </summary>
+            <div class="panel">
+              <p>I help visitors find their way around the hospital, and I deliver gifts when that's needed. I talk with patients about non-clinical needs. I also organize supply closets and help compile medical paperwork.</p>
+            </div>
+          </details>
+          <details class="fold">
+            <summary>
+              <span>
+                <h3>Columbia</h3>
+                <span class="peek">Pre-College Neuroscience, summer 2025, a three-week course. BrainSTORM lectures each month.</span>
+              </span>
+              <svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5 L10 12.5 L15 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </summary>
+            <div class="panel">
+              <p>I finished Columbia's three-week Pre-College Neuroscience course in summer 2025. I still go to Columbia BrainSTORM lectures once a month.</p>
+            </div>
+          </details>
+          <h3 class="subhead">Community</h3>
+          <details class="fold">
+            <summary>
+              <span>
+                <h3>Shiv's Third Eye</h3>
+                <span class="peek">Youth Council, September 2025 to now. I emceed the 2026 Pride Picnic.</span>
+              </span>
+              <svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5 L10 12.5 L15 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </summary>
+            <div class="panel">
+              <p>Shiv's Third Eye works on youth mental health. I'm on the 2026 Youth Council, helping plan and organize. I'm co-organizing a mental wellness fair, designing an essay competition and a website, and talking with local student groups about activities. I'm the liaison to the school run club, so the club stays connected to the organization's work.</p>
+            </div>
+          </details>
+          <details class="fold">
+            <summary>
+              <span>
+                <h3>Sanskriti</h3>
+                <span class="peek">Volunteer teacher since September 2022. 250+ hours, about 100 of them in 2025.</span>
+              </span>
+              <svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5 L10 12.5 L15 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </summary>
+            <div class="panel">
+              <p>I help teach Indian dance and culture to kids ages 5 to 12, at summer camps and in the year-round program. I student-teach Hindi level 2, called Ganga 2: letters, writing, and basic conversation. I also assist with cooking classes.</p>
+            </div>
+          </details>
+        </div>
+        <h3 class="subhead">Courses</h3>
+        <p class="prose">Three Coursera classes are still in progress. I haven't finished them, and they aren't certifications.</p>
+        <ul class="course-list">
+          <li>Understanding the Brain, University of Chicago, taught by Peggy Mason <span class="badge">In progress</span></li>
+          <li>Writing in the Sciences, Stanford <span class="badge">In progress</span></li>
+          <li>R Programming, Johns Hopkins <span class="badge">In progress</span></li>
+        </ul>
+        <p class="self-study">On my own, I'm working through Harvard's CS50.</p>
+      </section>
 
-        <section id="experience-section">
-            <h2>Experience & Service</h2>
-            <div class="timeline">
-                <div class="timeline-item magnetic">
-                    <h3>East Hanover EMS | EMT-B</h3>
-                    <p><em>2026 - Present</em> • Providing BLS care, vitals, charting, and airway management for 30+ patients during 6-12 weekly ambulance hours.</p>
+      <section class="section reveal" id="school" aria-labelledby="school-heading">
+        <h2 id="school-heading">School</h2>
+        <dl class="fact-grid">
+          <div class="fact-wide">
+            <dt>School</dt>
+            <dd>Livingston High School, Livingston, New Jersey</dd>
+          </div>
+          <div>
+            <dt>Class</dt>
+            <dd>2027</dd>
+          </div>
+          <div>
+            <dt>Graduation</dt>
+            <dd><time datetime="2027-06">June 2027</time></dd>
+          </div>
+          <div>
+            <dt>SAT</dt>
+            <dd>1510</dd>
+          </div>
+        </dl>
+        <p>This year I'm taking:</p>
+        <ul class="classes">
+          <li>AP Chemistry</li>
+          <li>AP Physics</li>
+          <li>AP Government</li>
+          <li>Statistics</li>
+          <li>Psychology</li>
+        </ul>
+      </section>
+
+      <section class="section reveal" id="upcoming" aria-labelledby="upcoming-heading">
+        <h2 id="upcoming-heading">Upcoming</h2>
+        <p class="prose">Two readings from Case Alzheimer's.</p>
+        <div class="event-grid">
+          <article class="event">
+            <h3>Verona Public Library</h3>
+            <p class="time"><time datetime="2027-01-31T13:00">Sunday, January 31, 2027, 1:00 p.m.</time></p>
+          </article>
+          <article class="event">
+            <h3>The Book House, Millburn</h3>
+            <p class="time"><time datetime="2027-02-13T14:00">Saturday, February 13, 2027, 2:00 to 4:00 p.m.</time></p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section reveal" id="beyond" aria-labelledby="beyond-heading">
+        <h2 id="beyond-heading">Beyond the resume</h2>
+        <div class="personal-grid">
+          <article class="personal">
+            <h3>Orchestra</h3>
+            <p>I play cello in the orchestra at Livingston High School.</p>
+          </article>
+          <article class="personal personal-dance">
+            <h3>Dance</h3>
+            <p>I do Bollywood dance, and I'm on the team at Happy Feet Dance Academy NYC. <a href="https://www.instagram.com/happyfeetdance_nyc/" target="_blank" rel="noopener noreferrer">@happyfeetdance_nyc<span class="visually-hidden"> (opens in a new tab)</span></a></p>
+            <p>I've been an instructor there since January 2026. I teach Bollywood to all ages, and I work with them on technique, style, and stage presence. I choreograph. I'm head of advertising and marketing, and I help set up philanthropic opportunities for the kids.</p>
+            <p>In October 2026 I performed with the Happy Feet NYC Dance Team on the Times Square stage.</p>
+            <figure class="video-card inset">
+              <button class="yt" type="button" data-yt-id="B7jd8m6dkVY" data-yt-title="Happy Feet Dance Academy | Dance Performance | Diwali at Times Square 2026" aria-label="Play video: Happy Feet Dance Academy | Dance Performance | Diwali at Times Square 2026">
+                <img src="images/diwali-poster.jpg" width="1280" height="720" alt="" loading="lazy">
+                <span class="play-face" aria-hidden="true"><svg class="play-icon" viewBox="0 0 24 24"><path d="M9 7.2v9.6l8-4.8z" fill="currentColor"/></svg></span>
+              </button>
+              <figcaption>
+                <p class="kicker">Happy Feet Dance Academy | Dance Performance | Diwali at Times Square 2026</p>
+                <p>I performed with the Happy Feet NYC Dance Team on the Times Square stage in October 2026.</p>
+              </figcaption>
+              <noscript><p><a href="https://www.youtube.com/watch?v=B7jd8m6dkVY">Watch the Diwali at Times Square performance on YouTube</a></p></noscript>
+            </figure>
+            <!-- Future official Instagram embeds for Happy Feet can go here when Ava sends post links. Do not download photos or videos from the account. -->
+          </article>
+          <article class="personal" id="my-dogs">
+            <h3>My dogs</h3>
+            <p>Loki is my dog. He's a Goldendoodle.</p>
+            <div class="dog-layout" data-dogs>
+              <div class="dog-frame">
+                <svg class="paw" viewBox="0 0 48 48" aria-hidden="true">
+                  <g fill="none" stroke="currentColor" stroke-width="1.5">
+                    <ellipse cx="24" cy="30" rx="8" ry="6.5"/>
+                    <ellipse cx="12" cy="18" rx="3.1" ry="4"/>
+                    <ellipse cx="20" cy="13" rx="2.8" ry="4.2"/>
+                    <ellipse cx="28" cy="13" rx="2.8" ry="4.2"/>
+                    <ellipse cx="36" cy="18" rx="3.1" ry="4"/>
+                  </g>
+                </svg>
+                <div class="dog-slides">
+                  <img data-dog-slide class="is-active" src="images/loki-table.webp" width="900" height="1600" alt="Loki, my Goldendoodle, on a marble table" loading="lazy">
+                  <img data-dog-slide src="images/loki-floor.webp" width="900" height="1600" alt="Loki, my Goldendoodle, chewing on the floor" loading="lazy" aria-hidden="true">
                 </div>
-                <div class="timeline-item magnetic">
-                    <h3>Civil Air Patrol | Cadet Master Sergeant</h3>
-                    <p><em>2023 - Present</em> • Lone Eagle Squadron. Led cadets in a 10-day military encampment; accrued 5+ flight hours.</p>
+              </div>
+              <div>
+                <div class="dog-controls">
+                  <button type="button" data-dog-prev aria-label="Previous photo of Loki">Prev</button>
+                  <button type="button" data-dog-tab aria-pressed="true" aria-label="Photo 1 of Loki, on a marble table">1</button>
+                  <button type="button" data-dog-tab aria-pressed="false" aria-label="Photo 2 of Loki, on the floor">2</button>
+                  <button type="button" data-dog-next aria-label="Next photo of Loki">Next</button>
                 </div>
-                <div class="timeline-item magnetic">
-                    <h3>7 Cups Helpline | Certified Listener</h3>
-                    <p><em>2026 - Present</em> • Completed 50+ hours of around-the-clock mental health support and care for platform members.</p>
-                </div>
+                <p class="dog-status" data-dog-status>Photo 1 of 2</p>
+              </div>
             </div>
-        </section>
-
-        <section id="tech-section">
-            <h2>Certifications & Fellowships</h2>
-            <p>
-                <strong>Clinical:</strong> BLS Provider • CPR • NREMT (Expected 2026)<br>
-                <strong>Technical:</strong> <span id="easter-egg-trigger">Kode With Klossy Scholar</span> (Data Analysis / Python / AI)<br>
-                <strong>Languages:</strong> Spanish (Conversational) • Hindi (Conversational)
-            </p>
-        </section>
+          </article>
+        </div>
+      </section>
     </div>
+  </main>
 
-    <!-- Python Easter Egg Terminal -->
-    <div id="terminal-overlay">
-        <div class="terminal-header">
-            <span>ava_shah@kode_with_klossy: ~</span>
-            <span class="close-term" onclick="document.getElementById('terminal-overlay').style.display='none'">[X]</span>
-        </div>
-        <div id="term-output">
-Hint: Type 'run ava_skills.py' to execute data protocol.
-        </div>
-        <div id="term-input-line">
-            <span>$</span>
-            <input type="text" id="term-input" autocomplete="off" autofocus>
-        </div>
+  <footer class="site-footer">
+    <div class="wrap">
+      <svg class="floral-rule" viewBox="0 0 140 32" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
+          <path d="M4 20 H50"/>
+          <circle cx="70" cy="14" r="3"/>
+          <ellipse cx="70" cy="7" rx="2.4" ry="4"/>
+          <ellipse cx="70" cy="21" rx="2.4" ry="4"/>
+          <ellipse cx="63" cy="14" rx="4" ry="2.4"/>
+          <ellipse cx="77" cy="14" rx="4" ry="2.4"/>
+          <path d="M90 20 H136"/>
+        </g>
+      </svg>
+      <p>Ava Shah · Livingston, New Jersey</p>
+      <p><a href="mailto:avarshah@gmail.com">avarshah@gmail.com</a></p>
     </div>
+  </footer>
 
-    <!-- Interactive Scripts -->
-    <script>
-        // 1. "Clarity" Spotlight Effect
-        const spotlight = document.getElementById('spotlight');
-        document.addEventListener('mousemove', e => {
-            requestAnimationFrame(() => {
-                spotlight.style.setProperty('--spotlight-x', `${e.clientX}px`);
-                spotlight.style.setProperty('--spotlight-y', `${e.clientY}px`);
-            });
-        });
-
-        // 2. EKG Scroll Progress Bar
-        const ekgPath = document.getElementById('ekg-path');
-        const pathLength = ekgPath.getTotalLength();
-        ekgPath.style.strokeDasharray = pathLength;
-        ekgPath.style.strokeDashoffset = pathLength;
-
-        window.addEventListener('scroll', () => {
-            const scrollTotal = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-            const scrollPercentage = window.scrollY / scrollTotal;
-            // Draw the EKG line as we scroll down
-            const drawLength = pathLength * scrollPercentage;
-            ekgPath.style.strokeDashoffset = pathLength - drawLength;
-        });
-
-        // 3. Three.js Interactive Brain Model (Stylized Placeholder)
-        const container = document.getElementById('brain-canvas-container');
-        const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(75, 1, 0.1, 1000);
-        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-        renderer.setSize(150, 150);
-        container.appendChild(renderer.domElement);
-
-        // Create a stylized "Brain" using an Icosahedron
-        const geometry = new THREE.IcosahedronGeometry(2, 2);
-        const material = new THREE.MeshBasicMaterial({ 
-            color: 0x7e22ce, 
-            wireframe: true,
-            transparent: true,
-            opacity: 0.8
-        });
-        const brainMesh = new THREE.Mesh(geometry, material);
-        scene.add(brainMesh);
-        camera.position.z = 4;
-
-        // Brain Interaction Logic
-        let isDragging = false, previousMousePosition = { x: 0, y: 0 };
-        
-        container.addEventListener('mousedown', () => isDragging = true);
-        window.addEventListener('mouseup', () => isDragging = false);
-        window.addEventListener('mousemove', (e) => {
-            if(isDragging) {
-                const deltaMove = { x: e.offsetX - previousMousePosition.x, y: e.offsetY - previousMousePosition.y };
-                brainMesh.rotation.y += deltaMove.x * 0.01;
-                brainMesh.rotation.x += deltaMove.y * 0.01;
-            }
-            previousMousePosition = { x: e.offsetX, y: e.offsetY };
-        });
-
-        // Click Brain to highlight Leadership (simulating specific lobe click)
-        container.addEventListener('click', (e) => {
-            if(!isDragging) { // Prevent click trigger when just dragging
-                document.getElementById('leadership-section').scrollIntoView({ behavior: 'smooth' });
-                const cards = document.querySelectorAll('#leadership-section .card');
-                cards.forEach(card => {
-                    card.style.transform = 'scale(1.05)';
-                    setTimeout(() => card.style.transform = '', 500);
-                });
-            }
-        });
-
-        const animate = function () {
-            requestAnimationFrame(animate);
-            if(!isDragging) {
-                brainMesh.rotation.y += 0.005;
-                brainMesh.rotation.x += 0.002;
-            }
-            renderer.render(scene, camera);
-        };
-        animate();
-
-        // 4. Magnetic Buttons & Icons
-        const magnets = document.querySelectorAll('.magnetic');
-        magnets.forEach(magnet => {
-            magnet.addEventListener('mousemove', function(e) {
-                const rect = this.getBoundingClientRect();
-                const x = e.clientX - rect.left - rect.width / 2;
-                const y = e.clientY - rect.top - rect.height / 2;
-                this.style.transform = `translate(${x * 0.2}px, ${y * 0.2}px) scale(1.05)`;
-            });
-            magnet.addEventListener('mouseleave', function() {
-                this.style.transform = `translate(0px, 0px) scale(1)`;
-            });
-        });
-
-        // 5. Draggable Research Garden
-        const draggable = document.getElementById('research-card');
-        let dragActive = false, startX, startY, currentX = 0, currentY = 0;
-
-        draggable.addEventListener('mousedown', (e) => {
-            // Only drag if not clicking the actual text
-            dragActive = true;
-            startX = e.clientX - currentX;
-            startY = e.clientY - currentY;
-            draggable.style.zIndex = 100;
-        });
-
-        window.addEventListener('mousemove', (e) => {
-            if (!dragActive) return;
-            e.preventDefault();
-            currentX = e.clientX - startX;
-            currentY = e.clientY - startY;
-            // Apply drag, but limit range to not break layout completely
-            draggable.style.transform = `translate(${currentX}px, ${currentY}px) rotate(${currentX * 0.02}deg)`;
-        });
-
-        window.addEventListener('mouseup', () => {
-            dragActive = false;
-            draggable.style.zIndex = '1';
-            // Optional: snap back to place smoothly
-            // draggable.style.transform = 'translate(0px, 0px)';
-            // currentX = 0; currentY = 0;
-        });
-
-        // 6. Python Easter Egg Terminal
-        const termOverlay = document.getElementById('terminal-overlay');
-        const termInput = document.getElementById('term-input');
-        const termOutput = document.getElementById('term-output');
-
-        document.getElementById('easter-egg-trigger').addEventListener('click', () => {
-            termOverlay.style.display = 'flex';
-            termInput.focus();
-        });
-
-        termInput.addEventListener('keypress', function (e) {
-            if (e.key === 'Enter') {
-                const cmd = this.value.trim();
-                termOutput.innerHTML += `\n$ ${cmd}\n`;
-                
-                if (cmd === 'run ava_skills.py') {
-                    termOutput.innerHTML += `\n> INITIALIZING NEURAL UPLINK...\n`;
-                    setTimeout(() => termOutput.innerHTML += `> EXTRACTING KODE WITH KLOSSY DATABASES...\n`, 500);
-                    setTimeout(() => termOutput.innerHTML += `> PROFICIENCY FOUND: [Python, Data Analysis, AI Models]\n`, 1000);
-                    setTimeout(() => termOutput.innerHTML += `> STATUS: CERTIFIED SCHOLAR.\n> EOF\n`, 1500);
-                } else if (cmd === 'clear') {
-                    termOutput.innerHTML = '';
-                } else {
-                    termOutput.innerHTML += `Command not found: ${cmd}. Try 'run ava_skills.py'\n`;
-                }
-                
-                this.value = '';
-                // Auto scroll to bottom
-                termOutput.scrollTop = termOutput.scrollHeight;
-            }
-        });
-
-    </script>
+  <script src="js/main.js" defer></script>
 </body>
 </html>
