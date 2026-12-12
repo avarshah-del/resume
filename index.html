@@ -36,18 +36,18 @@
   <main id="content">
     <div class="wrap">
       <section class="hero" id="top" aria-labelledby="hero-name">
+        <svg class="bloom bloom-hero-left" viewBox="0 0 420 560" aria-hidden="true"><use href="images/florals.svg#wisteria"/></svg>
+        <svg class="bloom bloom-hero-right" viewBox="0 0 380 420" aria-hidden="true"><use href="images/florals.svg#violets"/></svg>
         <figure class="portrait">
           <img src="images/ava-headshot.jpg" width="400" height="400" alt="Portrait of Ava Shah" fetchpriority="high">
-          <svg class="flower-badge" viewBox="0 0 80 80" aria-hidden="true">
-            <g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
-              <circle cx="40" cy="28" r="5"/>
-              <ellipse cx="40" cy="15" rx="4.5" ry="8"/>
-              <ellipse cx="40" cy="41" rx="4.5" ry="8"/>
-              <ellipse cx="27" cy="28" rx="8" ry="4.5"/>
-              <ellipse cx="53" cy="28" rx="8" ry="4.5"/>
-              <path d="M40 48v22"/>
-              <path d="M40 58c-10 2-14 8-16 13"/>
-              <path d="M40 66c9 1 13 6 16 11"/>
+          <svg class="flower-badge" viewBox="0 0 64 64" aria-hidden="true">
+            <g stroke="currentColor" stroke-width="1.3">
+              <ellipse cx="32" cy="14" rx="7" ry="11" fill="#c98ae0"/>
+              <ellipse cx="46" cy="24" rx="7" ry="11" fill="#d7a4ea" transform="rotate(58 46 24)"/>
+              <ellipse cx="40" cy="40" rx="7" ry="11" fill="#b57ad0" transform="rotate(18 40 40)"/>
+              <ellipse cx="24" cy="40" rx="7" ry="11" fill="#c48ad8" transform="rotate(-28 24 40)"/>
+              <ellipse cx="18" cy="24" rx="7" ry="11" fill="#a66cc4" transform="rotate(-68 18 24)"/>
+              <circle cx="32" cy="28" r="4" fill="#f3e27a" stroke="none"/>
             </g>
           </svg>
         </figure>
@@ -67,7 +67,8 @@
         </div>
       </section>
 
-      <section class="section reveal" id="about" aria-labelledby="about-heading">
+      <div class="split-band">
+      <section class="reveal" id="about" aria-labelledby="about-heading">
         <div class="section-head">
           <svg class="motif" viewBox="0 0 64 64" aria-hidden="true">
             <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
@@ -89,7 +90,7 @@
         </div>
       </section>
 
-      <section class="section reveal" id="story" aria-labelledby="story-heading">
+      <section class="reveal" id="story" aria-labelledby="story-heading">
         <h2 id="story-heading">The story</h2>
         <ol class="timeline">
           <li>
@@ -158,8 +159,12 @@
           </li>
         </ol>
       </section>
+      </div>
+
+      <div class="divider" aria-hidden="true"></div>
 
       <section class="section reveal" id="pillar" aria-labelledby="pillar-heading">
+        <svg class="bloom bloom-corner" viewBox="0 0 300 460" aria-hidden="true"><use href="images/florals.svg#lavender"/></svg>
         <div class="section-head">
           <svg class="motif" viewBox="0 0 64 64" aria-hidden="true">
             <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
@@ -174,6 +179,7 @@
           <h2 id="pillar-heading">The Pillar Project</h2>
         </div>
         <p class="credit">Co-founder and president, with my sister Saara · Since October 2025</p>
+        <div class="pillar-layout">
         <div class="prose">
           <p>Saara and I started Pillar for families living with dementia. A lot of it is for caregivers and patients, including families who are struggling with money. Our fiscal sponsor is HCB, The Hack Foundation.</p>
           <p>We've reached 200+ people. There's a pool of 30+ volunteers, and we bring them in event by event. I've coordinated fundraisers and educational events, and I run care blocks at a local memory care facility about every other week.</p>
@@ -181,9 +187,17 @@
           <p>In November 2026 we piloted at Mount Pleasant Middle School in Livingston, with four 6th-grade classes.</p>
           <p>For kids, <a href="https://pillarproject.online/" target="_blank" rel="noopener noreferrer">pillarproject.online<span class="visually-hidden"> (opens in a new tab)</span></a> has the Agent Training Zone, a free dementia-education game. My cousin and I made the brain-region zones. It's listed in free education directories.</p>
         </div>
+        <ul class="stats">
+          <li class="stat"><strong>200+</strong><span>people reached</span></li>
+          <li class="stat"><strong>30+</strong><span>volunteers</span></li>
+          <li class="stat"><strong>5</strong><span>spa days, about 10 people each</span></li>
+        </ul>
+        </div>
       </section>
 
+      <div class="divider" aria-hidden="true"></div>
       <section class="section reveal" id="book" aria-labelledby="book-heading">
+        <svg class="bloom bloom-corner left" viewBox="0 0 340 360" aria-hidden="true"><use href="images/florals.svg#clinic-bloom"/></svg>
         <div class="section-head">
           <svg class="motif" viewBox="0 0 64 64" aria-hidden="true">
             <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -209,6 +223,7 @@
         </div>
       </section>
 
+      <div class="divider" aria-hidden="true"></div>
       <section class="section reveal" id="media" aria-labelledby="media-heading">
         <h2 id="media-heading">Media and talks</h2>
         <p class="prose">A few conversations about the book, and about supporting family caregivers. The videos stay paused until you hit play.</p>
@@ -263,7 +278,9 @@
         </div>
       </section>
 
+      <div class="divider" aria-hidden="true"></div>
       <section class="section reveal" id="medicine" aria-labelledby="medicine-heading">
+        <svg class="bloom bloom-corner" viewBox="0 0 380 420" aria-hidden="true"><use href="images/florals.svg#violets"/></svg>
         <div class="section-head">
           <svg class="motif" viewBox="0 0 64 64" aria-hidden="true">
             <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
@@ -421,7 +438,9 @@
         </div>
       </section>
 
+      <div class="divider" aria-hidden="true"></div>
       <section class="section reveal" id="beyond" aria-labelledby="beyond-heading">
+        <svg class="bloom bloom-corner left" viewBox="0 0 420 560" aria-hidden="true"><use href="images/florals.svg#wisteria"/></svg>
         <h2 id="beyond-heading">Beyond the resume</h2>
         <div class="personal-grid">
           <article class="personal">
