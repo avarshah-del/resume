@@ -494,6 +494,58 @@ h3 {
   color: #fff;
 }
 
+.btn-line {
+  background: transparent;
+  color: var(--accent-deep);
+  border: 2px solid var(--accent);
+}
+
+.btn-line:hover {
+  background: var(--blush);
+  color: var(--accent-deep);
+}
+
+.book-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+h2 a,
+h3 a {
+  color: inherit;
+}
+
+.zone-gallery {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.4rem;
+}
+
+.zone-gallery a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.zone-gallery img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.9rem;
+  border: 1px solid var(--line);
+}
+
+.zone-gallery figcaption {
+  margin-top: 0.4rem;
+  font-weight: 600;
+  color: var(--accent-deep);
+}
+
+.zone-gallery a:hover figcaption {
+  text-decoration: underline;
+}
+
 .credit {
   color: var(--muted);
 }
@@ -1200,6 +1252,10 @@ h3 {
   .hero-stats,
   .section .stats {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .zone-gallery {
+    grid-template-columns: 1fr 1fr;
   }
 }
 
