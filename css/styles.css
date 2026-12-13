@@ -546,6 +546,58 @@ h3 a {
   text-decoration: underline;
 }
 
+.cert-grid {
+  display: grid;
+  gap: 1.35rem;
+  margin-top: 0.4rem;
+}
+
+.cert-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 1.15rem;
+  padding: 0.85rem 0.85rem 1.05rem;
+  box-shadow: var(--shadow);
+}
+
+.cert-card > a {
+  display: block;
+}
+
+.cert-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+.cert-card h3 {
+  margin: 0.75rem 0.2rem 0.25rem;
+  font-size: 1.2rem;
+}
+
+.cert-card p {
+  margin: 0 0.2rem;
+  color: var(--muted);
+}
+
+.cert-list {
+  margin: 1.5rem 0 0;
+  padding-left: 1.15rem;
+  max-width: 40rem;
+}
+
+.cert-list li + li {
+  margin-top: 0.45rem;
+}
+
+@media (min-width: 800px) {
+  .cert-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 .credit {
   color: var(--muted);
 }
